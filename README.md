@@ -1,4 +1,8 @@
-# La Foire du Tool — V237
+# La Foire du Tool — V238
+
+## V238 — Export et import des données
+
+Les données enregistrées dans le navigateur peuvent être exportées en fichier JSON puis restaurées depuis ce fichier, avec confirmation avant remplacement.
 
 ## V237 — XP des boucliers façonneur
 
