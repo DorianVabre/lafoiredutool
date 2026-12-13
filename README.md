@@ -1,4 +1,12 @@
-# La Foire du Tool — V239
+# La Foire du Tool — V241
+
+## V241 — Repères visuels dans la liste d’achats
+
+Les objets finaux et les composants sont indiqués par une icône et un libellé. Un séparateur plus visible marque le début des composants.
+
+## V240 — Objets finaux en tête de liste d’achats
+
+Dans la liste d’achats multicraft, les objets finaux à acheter apparaissent avant les composants, séparés par un trait horizontal.
 
 ## V239 — MAX pour les possessions de craft
 

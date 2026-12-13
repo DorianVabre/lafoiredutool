@@ -1,6 +1,6 @@
 {
   "name": "la-foire-du-tool",
-  "version": "239.0.0",
+  "version": "241.0.0",
   "private": true,
   "scripts": {
     "pretest": "node scripts/build-test-fixture.cjs",

@@ -188,15 +188,15 @@ function multiPlan(){
  }
  return {shopping,decisions,unresolved};
 }
-function multiShoppingRows(shopping,catalog){
+function multiShoppingRows(shopping,catalog,decisions){
  return [...shopping].map(([id,need])=>{
   const entry=multi.items.find(e=>String(e.id)===id);
   const info=catalog.get(id)||{id,name:'Objet #'+id,image:''};
   const owned=Math.max(0,Math.floor(Number(multi.inventory[id])||0));
   const remaining=Math.max(0,need-owned);
   const unit=entry?itemFields[id]?.sell:prices[id];
-  return {...info,id,need,owned,remaining,unit,cost:isPrice(unit)?remaining*Number(unit):null};
- }).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  return {...info,id,need,owned,remaining,unit,final:decisions.get(id)==='buy',cost:isPrice(unit)?remaining*Number(unit):null};
+ }).sort((a,b)=>Number(b.final)-Number(a.final)||a.name.localeCompare(b.name,'fr'));
 }
 function multiShoppingRender(rows,preserveFocus=false){
  const el=$('#multiShopping');
@@ -214,7 +214,10 @@ function multiShoppingRender(rows,preserveFocus=false){
   return;
  }
  el.className='';
- el.innerHTML=rows.length?`<table class="multi-shopping"><thead><tr><th>Ressource / objet</th><th>Besoin</th><th>Possédés</th><th>À acheter</th><th>Coût restant</th></tr></thead><tbody>${rows.map(r=>`<tr data-shopping-id="${esc(r.id)}" data-shopping-need="${r.need}" class="${r.remaining===0?'shopping-settled':''}"><td>${r.image?`<img src="${esc(r.image)}" alt="">`:''}${itemNameHTML(r.name)}</td><td>${fmtNum(r.need)}</td><td><span class="owned-input-wrap"><input data-mowned-final="${esc(r.id)}" type="number" min="0" step="1" value="${r.owned}" aria-label="Quantité possédée de ${esc(r.name)}"><button type="button" class="owned-max" data-mowned-max="${esc(r.id)}" title="Renseigner le besoin total" aria-label="Posséder la quantité nécessaire de ${esc(r.name)}">MAX</button></span></td><td data-shopping-remaining>${fmtNum(r.remaining)}</td><td data-shopping-cost>${r.cost===null?'Prix manquant':fmt(r.cost)}</td></tr>`).join('')}</tbody></table>`:'<div class="multi-empty">Aucun achat à prévoir ou aucune recette sélectionnée.</div>';
+ const finalRows=rows.filter(r=>r.final),componentRows=rows.filter(r=>!r.final);
+ const group=(icon,label,kind,separated=false)=>`<tr class="shopping-group shopping-group-${kind}${separated?' shopping-group-separated':''}"><td colspan="5"><span aria-hidden="true">${icon}</span> ${label}</td></tr>`;
+ const rowHTML=r=>`<tr data-shopping-id="${esc(r.id)}" data-shopping-need="${r.need}" class="${r.remaining===0?'shopping-settled':''}"><td>${r.image?`<img src="${esc(r.image)}" alt="">`:''}${itemNameHTML(r.name)}</td><td>${fmtNum(r.need)}</td><td><span class="owned-input-wrap"><input data-mowned-final="${esc(r.id)}" type="number" min="0" step="1" value="${r.owned}" aria-label="Quantité possédée de ${esc(r.name)}"><button type="button" class="owned-max" data-mowned-max="${esc(r.id)}" title="Renseigner le besoin total" aria-label="Posséder la quantité nécessaire de ${esc(r.name)}">MAX</button></span></td><td data-shopping-remaining>${fmtNum(r.remaining)}</td><td data-shopping-cost>${r.cost===null?'Prix manquant':fmt(r.cost)}</td></tr>`;
+ el.innerHTML=rows.length?`<table class="multi-shopping"><thead><tr><th>Ressource / objet</th><th>Besoin</th><th>Possédés</th><th>À acheter</th><th>Coût restant</th></tr></thead><tbody>${finalRows.length?group('📦','Objets finaux à acheter','final')+finalRows.map(rowHTML).join(''):''}${componentRows.length?group('🧩','Composants','components',finalRows.length>0)+componentRows.map(rowHTML).join(''):''}</tbody></table>`:'<div class="multi-empty">Aucun achat à prévoir ou aucune recette sélectionnée.</div>';
  el.querySelectorAll('[data-mowned-final]').forEach(input=>input.oninput=()=>{
   multi.inventory[input.dataset.mownedFinal]=Math.max(0,Math.floor(Number(input.value)||0));
   multiSaveInventory();
@@ -223,7 +226,7 @@ function multiShoppingRender(rows,preserveFocus=false){
  el.querySelectorAll('[data-mowned-max]').forEach(button=>{button.onmousedown=ev=>ev.preventDefault();button.onclick=()=>{const row=button.closest('tr[data-shopping-need]'),input=row?.querySelector('[data-mowned-final]');if(input){input.value=row.dataset.shoppingNeed;input.dispatchEvent(new Event('input',{bubbles:true}))}}});
 }
 function multiCalculate(preserveShoppingFocus=false){
- const catalog=multiCatalog(),plan=multiPlan(),rows=multiShoppingRows(plan.shopping,catalog);
+ const catalog=multiCatalog(),plan=multiPlan(),rows=multiShoppingRows(plan.shopping,catalog,plan.decisions);
  for(const e of multi.items){
   const d=multiEntryDecision(e);
   const block=$(`[data-mdecision="${e.id}"]`);
