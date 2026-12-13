@@ -1,4 +1,8 @@
-# La Foire du Tool — V238
+# La Foire du Tool — V239
+
+## V239 — MAX pour les possessions de craft
+
+Une icône MAX dans les champs « Possédés » renseigne automatiquement la quantité nécessaire, en craft unitaire comme dans la liste d’achats du multicraft.
 
 ## V238 — Export et import des données
 
