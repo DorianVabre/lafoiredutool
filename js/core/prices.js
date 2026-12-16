@@ -1,6 +1,30 @@
 // core/prices.js — La Foire du Tool V90
 function isPrice(v){return v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0}
 
+function parseKamas(value){
+ const match=String(value??'').trim().match(/^(\d+(?:[.,]\d+)?)([kKmM]?)$/);
+ if(!match)return null;
+ const multiplier=/[kK]/.test(match[2])?1000:/[mM]/.test(match[2])?1000000:1;
+ const amount=Number(match[1].replace(',','.'))*multiplier;
+ return Number.isSafeInteger(amount)&&amount>=0?amount:null;
+}
+
+function normalizeKamasInput(input){
+ if(!input?.matches?.('input[data-kamas]'))return true;
+ if(input.value.trim()===''){input.setCustomValidity('');return true}
+ const amount=parseKamas(input.value);
+ if(amount===null){input.setCustomValidity('Saisis un nombre entier de kamas, avec k (milliers) ou m (millions) si besoin.');return false}
+ input.setCustomValidity('');
+ input.value=String(amount);
+ return true;
+}
+
+if(typeof document!=='undefined'){
+ document.addEventListener('input',event=>normalizeKamasInput(event.target),true);
+ document.addEventListener('change',event=>normalizeKamasInput(event.target),true);
+ document.addEventListener('submit',event=>event.target.querySelectorAll?.('input[data-kamas]').forEach(normalizeKamasInput),true);
+}
+
 // Métadonnées séparées : les sauvegardes de prix existantes restent compatibles.
 const PriceDates=(()=>{
  const KEY='la-foire-du-tool-price-dates-v1',DAY=86400000,dates=Object.create(null);

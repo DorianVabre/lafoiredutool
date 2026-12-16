@@ -1,4 +1,8 @@
-# La Foire du Tool — V241
+# La Foire du Tool — V242
+
+## V242 — Utilisation de K et M dans les entrées de prix
+
+Utiliser k ou m dans les prix permet de multiplier automatiquement par 1000 ou 1000000 le prix renseigné.
 
 ## V241 — Repères visuels dans la liste d’achats
 
