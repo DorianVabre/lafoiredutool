@@ -1,4 +1,8 @@
-# La Foire du Tool — V242
+# La Foire du Tool — V243
+
+## V243 — Saisie compacte des quantités et prix en kamas
+
+Les champs « Possédés » du craft unitaire gagnent en largeur pour garder leurs nombres lisibles à côté du bouton MAX. Les prix acceptent les suffixes k et m, avec un point ou une virgule décimale.
 
 ## V242 — Utilisation de K et M dans les entrées de prix
 
