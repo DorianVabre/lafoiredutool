@@ -1,11 +1,11 @@
 // tools/historique.js — La Foire du Tool V90
 // Historique : les lots et leurs ventes sont indépendants des recettes.
 const LEDGER_KEY='dofusdude-purchase-ledger-v1';
-const LEDGER_LISTING_TAX=0.02,LEDGER_REPRICE_TAX=0.02;
 let ledger=[];
 try{const saved=JSON.parse(localStorage.getItem(LEDGER_KEY)||'[]');if(Array.isArray(saved))ledger=saved}catch{}
 const ledgerSave=()=>localStorage.setItem(LEDGER_KEY,JSON.stringify(ledger));
 const ledgerSold=lot=>(lot.sales||[]).reduce((n,s)=>n+Number(s.qty),0);
+const LEDGER_LISTING_TAX=0.02,LEDGER_REPRICE_TAX=0.02;
 const LEDGER_SALE_TAX=0.02;
 const ledgerSaleProfit=(lot,sale)=>sale.type?-Number(sale.tax):Number(sale.qty)*(Number(sale.price)*(1-(sale.taxRate??LEDGER_SALE_TAX))-Number(lot.buy));
 function ledgerTotals(lots){

@@ -195,7 +195,7 @@ function multiShoppingRows(shopping,catalog,decisions){
   const owned=Math.max(0,Math.floor(Number(multi.inventory[id])||0));
   const remaining=Math.max(0,need-owned);
   const unit=entry?itemFields[id]?.sell:prices[id];
-  return {...info,id,need,owned,remaining,unit,final:decisions.get(id)==='buy',cost:isPrice(unit)?remaining*Number(unit):null};
+  return {...info,id,need,owned,remaining,unit,final:decisions?.get(id)==='buy',cost:isPrice(unit)?remaining*Number(unit):null};
  }).sort((a,b)=>Number(b.final)-Number(a.final)||a.name.localeCompare(b.name,'fr'));
 }
 function multiShoppingRender(rows,preserveFocus=false){

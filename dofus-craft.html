@@ -629,7 +629,7 @@ function normalizeKamasInput(input){
  return true;
 }
 
-if(typeof document!=='undefined'){
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
  document.addEventListener('input',event=>normalizeKamasInput(event.target),true);
  document.addEventListener('change',event=>normalizeKamasInput(event.target),true);
  document.addEventListener('submit',event=>event.target.querySelectorAll?.('input[data-kamas]').forEach(normalizeKamasInput),true);
@@ -1167,7 +1167,7 @@ function multiShoppingRows(shopping,catalog,decisions){
   const owned=Math.max(0,Math.floor(Number(multi.inventory[id])||0));
   const remaining=Math.max(0,need-owned);
   const unit=entry?itemFields[id]?.sell:prices[id];
-  return {...info,id,need,owned,remaining,unit,final:decisions.get(id)==='buy',cost:isPrice(unit)?remaining*Number(unit):null};
+  return {...info,id,need,owned,remaining,unit,final:decisions?.get(id)==='buy',cost:isPrice(unit)?remaining*Number(unit):null};
  }).sort((a,b)=>Number(b.final)-Number(a.final)||a.name.localeCompare(b.name,'fr'));
 }
 function multiShoppingRender(rows,preserveFocus=false){
@@ -1319,11 +1319,11 @@ const MultiSessions=(()=>{
 // tools/historique.js — La Foire du Tool V90
 // Historique : les lots et leurs ventes sont indépendants des recettes.
 const LEDGER_KEY='dofusdude-purchase-ledger-v1';
-const LEDGER_LISTING_TAX=0.02,LEDGER_REPRICE_TAX=0.02;
 let ledger=[];
 try{const saved=JSON.parse(localStorage.getItem(LEDGER_KEY)||'[]');if(Array.isArray(saved))ledger=saved}catch{}
 const ledgerSave=()=>localStorage.setItem(LEDGER_KEY,JSON.stringify(ledger));
 const ledgerSold=lot=>(lot.sales||[]).reduce((n,s)=>n+Number(s.qty),0);
+const LEDGER_LISTING_TAX=0.02,LEDGER_REPRICE_TAX=0.02;
 const LEDGER_SALE_TAX=0.02;
 const ledgerSaleProfit=(lot,sale)=>sale.type?-Number(sale.tax):Number(sale.qty)*(Number(sale.price)*(1-(sale.taxRate??LEDGER_SALE_TAX))-Number(lot.buy));
 function ledgerTotals(lots){

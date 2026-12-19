@@ -19,7 +19,7 @@ function normalizeKamasInput(input){
  return true;
 }
 
-if(typeof document!=='undefined'){
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
  document.addEventListener('input',event=>normalizeKamasInput(event.target),true);
  document.addEventListener('change',event=>normalizeKamasInput(event.target),true);
  document.addEventListener('submit',event=>event.target.querySelectorAll?.('input[data-kamas]').forEach(normalizeKamasInput),true);
