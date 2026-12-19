@@ -1,4 +1,8 @@
-# La Foire du Tool — V243
+# La Foire du Tool — V244
+
+## V244 — Taxe de changement de prix à 2 %
+
+La taxe de changement de prix dans l’historique d’achat passe à 2 %, comme la taxe de première mise en vente. Les opérations déjà enregistrées conservent leur taux réel dans l’historique.
 
 ## V243 — Saisie compacte des quantités et prix en kamas
 
