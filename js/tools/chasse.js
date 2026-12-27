@@ -1,3 +1,4 @@
+const huntParseCoordinates=value=>{const match=String(value).trim().replace(/[−–]/g,'-').match(/^(?:\[\s*(-?\d+)\s*[,;]\s*(-?\d+)\s*\]|(-?\d+)\s*[,;\s]\s*(-?\d+))$/);if(!match)return null;const x=Number(match[1]??match[3]),y=Number(match[2]??match[4]);return Number.isSafeInteger(x)&&Number.isSafeInteger(y)?{x,y}:null};
 // Chasse : API DofusDB, chargée uniquement à la demande.
 (()=>{
  if(typeof document.getElementById!=='function')return;
@@ -7,7 +8,7 @@
  const autoCopy=el('huntAutoCopy'),autoNext=el('huntAutoNext'),copyPreferenceKey='lafoire-hunt-auto-copy-v1',preferenceKey='lafoire-hunt-auto-next-v1';
  if(autoCopy){autoCopy.checked=true;try{autoCopy.checked=localStorage.getItem(copyPreferenceKey)!=='false'}catch{}}
  if(autoNext){autoNext.checked=true;try{autoNext.checked=localStorage.getItem(preferenceKey)!=='false'}catch{}}
- const minimap=window.DofusMinimap({position:()=>DofusRoutes.parseCoordinates(el('huntPosition').value),direction:()=>direction,selectPosition:position=>{el('huntPosition').value='['+position.x+','+position.y+']';minimap.clearLeg();invalidate()}});
+ const minimap=window.DofusMinimap({position:()=>huntParseCoordinates(el('huntPosition').value),direction:()=>direction,selectPosition:position=>{el('huntPosition').value='['+position.x+','+position.y+']';minimap.clearLeg();invalidate()}});
  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').trim();
  const matchesClue=(choice,query)=>choice.phorreur
   ? query!==''&&(normalize(choice.name).includes(query)||query.startsWith('phorreur '))
@@ -30,7 +31,7 @@
    el('huntResult').hidden=false;
    return;
   }
-  selecting=true;revision++;clearResult();target=choice;el('huntPhorreurMessage').hidden=true;el('huntTravelResult').hidden=false;el('huntResult').hidden=false;el('huntDestination').textContent=choice.name+' · ['+choice.x+','+choice.y+']';const heading={0:['→','est'],2:['↓','sud'],4:['←','ouest'],6:['↑','nord']}[direction];el('huntArrow').textContent=heading[0];el('huntMapCount').textContent=choice.distance+' map'+(choice.distance>1?'s':'');el('huntDistance').setAttribute('aria-label',choice.distance+' map'+(choice.distance>1?'s':'')+' vers le '+heading[1]);el('huntDistance').hidden=false;el('huntCommand').value='/travel '+choice.x+','+choice.y;el('huntNext').disabled=false;el('huntNext').hidden=!!autoNext?.checked;const from=DofusRoutes.parseCoordinates(el('huntPosition').value);if(from)minimap.setLeg(from,choice);try{if(autoCopy?.checked)await copy(true)}finally{selecting=false}}
+  selecting=true;revision++;clearResult();target=choice;el('huntPhorreurMessage').hidden=true;el('huntTravelResult').hidden=false;el('huntResult').hidden=false;el('huntDestination').textContent=choice.name+' · ['+choice.x+','+choice.y+']';const heading={0:['→','est'],2:['↓','sud'],4:['←','ouest'],6:['↑','nord']}[direction];el('huntArrow').textContent=heading[0];el('huntMapCount').textContent=choice.distance+' map'+(choice.distance>1?'s':'');el('huntDistance').setAttribute('aria-label',choice.distance+' map'+(choice.distance>1?'s':'')+' vers le '+heading[1]);el('huntDistance').hidden=false;el('huntCommand').value='/travel '+choice.x+','+choice.y;el('huntNext').disabled=false;el('huntNext').hidden=!!autoNext?.checked;const from=huntParseCoordinates(el('huntPosition').value);if(from)minimap.setLeg(from,choice);try{if(autoCopy?.checked)await copy(true)}finally{selecting=false}}
  function render(){
   const query=normalize(el('huntClue').value),list=el('huntChoices');list.replaceChildren();
   if(!choices.length){
@@ -46,7 +47,7 @@
  }
  async function load(event){
   event?.preventDefault();invalidate();
-  const position=DofusRoutes.parseCoordinates(el('huntPosition').value);
+  const position=huntParseCoordinates(el('huntPosition').value);
   if(!position){status('Saisis une position entière, par exemple [-16,-24].');el('huntPosition').focus();return}
   if(direction===null){status('Choisis une direction sur la croix.');return}
   const id=revision;controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);

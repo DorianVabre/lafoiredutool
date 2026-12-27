@@ -1,4 +1,8 @@
-# La Foire du Tool — V245
+# La Foire du Tool — V246
+
+## V246 — Retrait de Trajets et zaaps
+
+L’onglet Trajets et zaaps, son moteur de calcul et ses données dédiées sont supprimés. La minimap et la lecture des coordonnées utilisées par la chasse au trésor restent disponibles.
 
 ## V245 — Import Dofusbook par copier-coller
 
