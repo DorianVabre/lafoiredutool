@@ -2,10 +2,10 @@
 function isPrice(v){return v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0}
 
 function parseKamas(value){
- const match=String(value??'').trim().match(/^(\d+(?:[.,]\d+)?)([kKmM]?)$/);
+ const match=String(value??'').trim().match(/^((?:\d{1,3}(?:[ \t\u00a0\u202f]+\d{3})+)|\d+)(?:([.,]\d+))?([kKmM]?)$/);
  if(!match)return null;
- const multiplier=/[kK]/.test(match[2])?1000:/[mM]/.test(match[2])?1000000:1;
- const amount=Number(match[1].replace(',','.'))*multiplier;
+ const multiplier=/[kK]/.test(match[3])?1000:/[mM]/.test(match[3])?1000000:1;
+ const amount=Number(match[1].replace(/[ \t\u00a0\u202f]/g,'')+(match[2]||'').replace(',','.'))*multiplier;
  return Number.isSafeInteger(amount)&&amount>=0?amount:null;
 }
 
@@ -13,7 +13,7 @@ function normalizeKamasInput(input){
  if(!input?.matches?.('input[data-kamas]'))return true;
  if(input.value.trim()===''){input.setCustomValidity('');return true}
  const amount=parseKamas(input.value);
- if(amount===null){input.setCustomValidity('Saisis un nombre entier de kamas, avec k (milliers) ou m (millions) si besoin.');return false}
+ if(amount===null){input.setCustomValidity('Saisis un nombre de kamas, avec espaces de milliers ou k/m si besoin.');return false}
  input.setCustomValidity('');
  input.value=String(amount);
  return true;

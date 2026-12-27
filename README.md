@@ -1,4 +1,8 @@
-# La Foire du Tool — V246
+# La Foire du Tool — V247
+
+## V247 — Saisie des prix avec espaces de milliers
+
+Les champs de prix acceptent les espaces ordinaires et insécables entre groupes de trois chiffres. Les raccourcis k/m et les montants décimaux restent pris en charge.
 
 ## V246 — Retrait de Trajets et zaaps
 
