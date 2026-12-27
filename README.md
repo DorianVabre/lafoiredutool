@@ -1,4 +1,8 @@
-# La Foire du Tool — V244
+# La Foire du Tool — V245
+
+## V245 — Import Dofusbook par copier-coller
+
+Le multicraft accepte le contenu copié depuis un stuff Dofusbook et retrouve les équipements par leurs noms dans le texte et les images HTML. Les identifiants d’image ne servent pas à identifier les objets.
 
 ## V244 — Taxe de changement de prix à 2 %
 

@@ -1,0 +1,21 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync('js/tools/multicraft.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const style=fs.readFileSync('css/style.css','utf8');
+const start=source.indexOf('const multiDofusbookNameKey=');
+const end=source.indexOf('async function multiImportDofusbookPaste()',start);
+const block=source.slice(start,end);
+test('la zone Dofusbook importe seulement du collage',()=>{assert.match(html,/id="multiDofusbookPaste"/);assert.match(html,/id="multiDofusbookPasteImport"/);assert.doesNotMatch(html,/multiDofusbookUrl/);assert.doesNotMatch(source,/multiImportDofusbook\(/)});
+test('l’import résout les noms texte et alt via le catalogue, jamais via les IDs des images',async()=>{
+ assert.ok(block,'résolveur de collage présent');
+ const lookups={'Collier de Bavdur':{ankama_id:1311,name:'Collier de Bavdur'},'Bouclier d’Anerice':{ankama_id:82063,name:'Bouclier d’Anerice'}};
+ const context=vm.createContext({URLSearchParams,DOMParser:class{parseFromString(){return{querySelectorAll(){return[{getAttribute:key=>key==='alt'?'Bouclier d’Anerice':''},{getAttribute:key=>key==='alt'?'Dofus Ocre':''}]}}}},get:async url=>{const query=new URLSearchParams(url.split('?')[1]).get('query');return{results:lookups[query]?[lookups[query]]:[]}}});
+ vm.runInContext(block,context);
+ context.clip='Niveau 200\n995 Vitalité\nCollier de Bavdur';
+ const result=await vm.runInContext("multiResolveDofusbookClipboard('fake html',clip)",context);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),[{id:1311,name:'Collier de Bavdur'},{id:82063,name:'Bouclier d’Anerice'}]);
+ assert.match(style,/\.copy-name\{[^}]*text-decoration-style:dotted/);
+});
